@@ -1,0 +1,26 @@
+---
+// Shows the game's cover image, or a generated gradient cover from its accent colour.
+interface Props { title: string; accent: string; cover?: string; large?: boolean }
+const { title, accent, cover, large = false } = Astro.props;
+const src = cover ? `${import.meta.env.BASE_URL.replace(/\/$/, '')}${cover}` : undefined;
+---
+<div class:list={['cover', { large }]} style={`--game-accent:${accent}`}>
+  {src ? <img src={src} alt={`${title} cover art`} loading="lazy" /> : !large && <span aria-hidden="true">{title}</span>}
+</div>
+<style>
+  .cover {
+    position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: calc(var(--radius) - 4px);
+    background:
+      radial-gradient(120% 90% at 85% 110%, color-mix(in srgb, var(--game-accent) 85%, white 0%) 0%, transparent 55%),
+      radial-gradient(90% 80% at 10% -10%, color-mix(in srgb, var(--game-accent) 40%, #ff7a59) 0%, transparent 60%),
+      #0d0d14;
+    display: grid; place-items: end start;
+  }
+  .cover.large { aspect-ratio: 3 / 1; border-radius: var(--radius); }
+  .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .cover span {
+    padding: 1.1rem 1.25rem; color: #fff; font-weight: 750; letter-spacing: -0.03em; line-height: 1;
+    font-size: clamp(1.4rem, 3vw, 2rem); text-shadow: 0 2px 20px rgba(0,0,0,.35);
+  }
+  .cover.large span { font-size: clamp(2rem, 6vw, 4rem); padding: 2rem; }
+</style>

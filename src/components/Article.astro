@@ -1,0 +1,26 @@
+---
+import { getEntry } from 'astro:content';
+import { formatDate, url } from '../lib/site';
+interface Props { title: string; date: Date; gameId?: string; version?: string; backHref: string; backLabel: string }
+const { title, date, gameId, version, backHref, backLabel } = Astro.props;
+const game = gameId ? await getEntry('games', gameId) : undefined;
+---
+<div class="container">
+  <article>
+    <header class="page-head">
+      <a class="back" href={url(backHref)}>{backLabel}</a>
+      <div class="meta">
+        <time datetime={date.toISOString()}>{formatDate(date)}</time>
+        {version && <span class="tag">v{version}</span>}
+        {game && <a href={url(`/games/${game.id}`)}><span class="tag">{game.data.title}</span></a>}
+      </div>
+      <h1>{title}</h1>
+    </header>
+    <div class="prose"><slot /></div>
+  </article>
+</div>
+<style>
+  .meta { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; color: var(--muted); font-size: .95rem; margin-bottom: 1rem; }
+  .meta a { text-decoration: none; }
+  h1 { font-size: clamp(2rem, 4.5vw, 3rem); max-width: 22ch; }
+</style>

@@ -1,0 +1,23 @@
+---
+// Filter chips for list pages. Works on a static site: reads ?game= and hides non-matching rows.
+import type { CollectionEntry } from 'astro:content';
+interface Props { games: CollectionEntry<'games'>[] }
+const { games } = Astro.props;
+---
+{games.length > 1 && (
+  <nav class="filters" aria-label="Filter by game" data-filters>
+    <a href="?" data-filter="" aria-current="true"><span class="tag">All games</span></a>
+    {games.map((g) => <a href={`?game=${g.id}`} data-filter={g.id}><span class="tag">{g.data.title}</span></a>)}
+  </nav>
+)}
+<script>
+  const game = new URLSearchParams(location.search).get('game') ?? '';
+  if (game) {
+    document.querySelectorAll<HTMLElement>('[data-filters] a').forEach((a) => {
+      a.setAttribute('aria-current', String(a.dataset.filter === game));
+    });
+    document.querySelectorAll<HTMLElement>('li[data-game]').forEach((li) => {
+      li.hidden = li.dataset.game !== game;
+    });
+  }
+</script>

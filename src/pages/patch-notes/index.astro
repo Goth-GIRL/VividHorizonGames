@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import GameFilter from '../../components/GameFilter.astro';
+import { getGames, getPatches } from '../../lib/content';
+const patches = await getPatches();
+const games = (await getGames()).filter((g) => patches.some((p) => p.data.game.id === g.id));
+---
+<Base title="Patch notes" description="Every update to every game, in one place.">
+  <div class="container">
+    <header class="page-head">
+      <p class="eyebrow">Changelog</p>
+      <h1>Patch notes</h1>
+      <p class="lead">Every fix, feature and balance change across our games.</p>
+    </header>
+    <GameFilter games={games} />
+    <PostList items={patches} emptyText="No patch notes yet." />
+  </div>
+</Base>

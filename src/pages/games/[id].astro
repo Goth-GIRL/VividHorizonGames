@@ -1,0 +1,65 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import GameCover from '../../components/GameCover.astro';
+import PostList from '../../components/PostList.astro';
+import { getNews, getPatches } from '../../lib/content';
+import { formatDate, url } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const games = await getCollection('games');
+  return games.map((game) => ({ params: { id: game.id }, props: { game } }));
+}
+
+const { game } = Astro.props;
+const d = game.data;
+const { Content } = await render(game);
+const news = await getNews(game.id);
+const patches = await getPatches(game.id);
+---
+<Base title={d.title} description={d.tagline}>
+  <div class="container" style={`--accent:${d.accent}`}>
+    <header class="page-head">
+      <a class="back" href={url('/games')}>All games</a>
+      <h1>{d.title}</h1>
+      <p class="lead">{d.tagline}</p>
+    </header>
+    <GameCover title={d.title} accent={d.accent} cover={d.cover} large />
+
+    <div class="layout">
+      <article class="prose"><Content /></article>
+      <aside>
+        <dl>
+          <dt>Status</dt><dd>{d.status}</dd>
+          {d.genre && (<><dt>Genre</dt><dd>{d.genre}</dd></>)}
+          {d.platforms.length > 0 && (<><dt>Platforms</dt><dd>{d.platforms.join(', ')}</dd></>)}
+          {d.releaseDate && (<><dt>Release</dt><dd>{formatDate(d.releaseDate)}</dd></>)}
+        </dl>
+        {d.links.length > 0 && (
+          <div class="links">{d.links.map((l) => <a class="btn" href={l.url} target="_blank" rel="noopener">{l.label}</a>)}</div>
+        )}
+      </aside>
+    </div>
+
+    <section class="block">
+      <div class="section-head"><h2>News</h2>{news.length > 0 && <a class="link-arrow" href={url(`/news?game=${game.id}`)}>All {d.title} news</a>}</div>
+      <PostList items={news.slice(0, 5)} showGame={false} emptyText={`No ${d.title} news yet.`} />
+    </section>
+    <section class="block">
+      <div class="section-head"><h2>Patch notes</h2>{patches.length > 0 && <a class="link-arrow" href={url(`/patch-notes?game=${game.id}`)}>All patch notes</a>}</div>
+      <PostList items={patches.slice(0, 5)} showGame={false} emptyText="No patches released yet." />
+    </section>
+  </div>
+</Base>
+<style>
+  .layout { display: grid; grid-template-columns: 1fr 280px; gap: 3rem; margin-top: 3rem; }
+  aside { border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-elev); padding: 1.5rem; align-self: start; position: sticky; top: 84px; }
+  dl { margin: 0; display: grid; gap: .2rem; }
+  dt { font-family: var(--mono); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-top: .8rem; }
+  dt:first-child { margin-top: 0; }
+  dd { margin: 0; }
+  .links { display: flex; flex-direction: column; gap: .5rem; margin-top: 1.5rem; }
+  .links .btn { justify-content: center; }
+  .block { margin-top: 4.5rem; }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } aside { position: static; } }
+</style>

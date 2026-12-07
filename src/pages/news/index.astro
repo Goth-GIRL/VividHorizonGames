@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import GameFilter from '../../components/GameFilter.astro';
+import { getGames, getNews } from '../../lib/content';
+const news = await getNews();
+const games = (await getGames()).filter((g) => news.some((n) => n.data.game?.id === g.id));
+---
+<Base title="News" description="Announcements and stories from the studio.">
+  <div class="container">
+    <header class="page-head">
+      <p class="eyebrow">From the studio</p>
+      <h1>News</h1>
+      <p class="lead">Announcements, development updates and behind-the-scenes stories.</p>
+    </header>
+    <GameFilter games={games} />
+    <PostList items={news} emptyText="No news yet. Check back soon." />
+  </div>
+</Base>

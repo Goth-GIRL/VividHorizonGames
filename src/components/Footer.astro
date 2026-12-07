@@ -1,0 +1,36 @@
+---
+import Logo from './Logo.astro';
+import { SITE, url } from '../lib/site';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container cols">
+    <div>
+      <a class="brand" href={url('/')}><Logo size={22} /> {SITE.name}</a>
+      <p class="muted small">{SITE.description}</p>
+    </div>
+    <nav aria-label="Footer">
+      <a href={url('/games')}>Games</a>
+      <a href={url('/news')}>News</a>
+      <a href={url('/patch-notes')}>Patch notes</a>
+      <a href={`mailto:${SITE.contactEmail}`}>Contact</a>
+    </nav>
+    <nav aria-label="Legal">
+      <a href={url('/terms')}>Terms and Conditions</a>
+      <a href={url('/privacy')}>Privacy Policy</a>
+      {SITE.social.map((s) => <a href={s.url} rel="me noopener" target="_blank">{s.label}</a>)}
+    </nav>
+  </div>
+  <div class="container legal muted">© {year} {SITE.legalName}. All rights reserved.</div>
+</footer>
+<style>
+  .site-footer { border-top: 1px solid var(--line); margin-top: 4rem; padding-block: 3rem 2rem; }
+  .cols { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 2rem; }
+  .brand { display: inline-flex; align-items: center; gap: .5rem; font-weight: 650; text-decoration: none; margin-bottom: .6rem; }
+  nav { display: flex; flex-direction: column; gap: .45rem; font-size: .95rem; }
+  nav a { text-decoration: none; color: var(--muted); }
+  nav a:hover { color: var(--text); }
+  .small { font-size: .88rem; max-width: 36ch; }
+  .legal { font-size: .88rem; margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+  @media (max-width: 720px) { .cols { grid-template-columns: 1fr 1fr; } .cols > div:first-child { grid-column: 1 / -1; } }
+</style>

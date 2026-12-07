@@ -1,0 +1,50 @@
+---
+import { getEntries, type CollectionEntry } from 'astro:content';
+import { formatDate, url } from '../lib/site';
+
+type Item = CollectionEntry<'news'> | CollectionEntry<'patches'>;
+interface Props { items: Item[]; showGame?: boolean; emptyText?: string }
+const { items, showGame = true, emptyText = 'Nothing here yet.' } = Astro.props;
+
+const gameIds = [...new Set(items.map((i) => i.data.game?.id).filter(Boolean))] as string[];
+const games = gameIds.length ? await getEntries(gameIds.map((id) => ({ collection: 'games' as const, id }))) : [];
+const gameTitle = (id?: string) => games.find((g) => g?.id === id)?.data.title;
+---
+{items.length === 0 ? (
+  <p class="empty">{emptyText}</p>
+) : (
+  <ul class="list">
+    {items.map((item) => {
+      const isPatch = item.collection === 'patches';
+      const href = url(`/${isPatch ? 'patch-notes' : 'news'}/${item.id}`);
+      const game = gameTitle(item.data.game?.id);
+      return (
+        <li data-game={item.data.game?.id ?? ''}>
+          <a href={href} class="row">
+            <time datetime={item.data.date.toISOString()} class="muted">{formatDate(item.data.date)}</time>
+            <div>
+              <div class="tags">
+                {isPatch && <span class="tag">v{(item as CollectionEntry<'patches'>).data.version}</span>}
+                {showGame && game && <span class="tag">{game}</span>}
+              </div>
+              <h3>{item.data.title}</h3>
+              {item.data.summary && <p class="muted">{item.data.summary}</p>}
+            </div>
+          </a>
+        </li>
+      );
+    })}
+  </ul>
+)}
+<style>
+  .list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .row { display: grid; grid-template-columns: 11rem 1fr; gap: 1.5rem; padding: 1.5rem 0; border-bottom: 1px solid var(--line); text-decoration: none; }
+  .row:hover h3 { color: var(--accent); }
+  .row:hover { color: inherit; }
+  time { font-size: .9rem; padding-top: .15rem; }
+  .tags { display: flex; gap: .4rem; margin-bottom: .45rem; }
+  .tags:empty { display: none; }
+  h3 { margin: 0 0 .25rem; transition: color .15s; }
+  p { margin: 0; font-size: .95rem; }
+  @media (max-width: 640px) { .row { grid-template-columns: 1fr; gap: .4rem; } }
+</style>

@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import GameCard from '../../components/GameCard.astro';
+import { getGames } from '../../lib/content';
+const games = await getGames();
+---
+<Base title="Games" description="Every game we've made or are making.">
+  <div class="container">
+    <header class="page-head">
+      <p class="eyebrow">Our work</p>
+      <h1>Games</h1>
+      <p class="lead">Everything we've shipped and everything we're building right now.</p>
+    </header>
+    {games.length ? <div class="grid">{games.map((game) => <GameCard game={game} />)}</div> : <p class="empty">No games announced yet.</p>}
+  </div>
+</Base>
