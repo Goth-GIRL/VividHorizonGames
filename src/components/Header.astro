@@ -1,11 +1,13 @@
 ---
 import Logo from './Logo.astro';
 import { SITE, url } from '../lib/site';
+import { getPages } from '../lib/content';
 
 const nav = [
   { href: '/games', label: 'Games' },
   { href: '/news', label: 'News' },
   { href: '/patch-notes', label: 'Patch notes' },
+  ...(await getPages()).filter((p) => p.data.showInHeader).map((p) => ({ href: `/${p.id}`, label: p.data.title })),
 ];
 const path = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '') || '/';
 ---

@@ -7,51 +7,54 @@ import { SITE, url } from '../lib/site';
 
 const games = await getGames();
 const featured = games.filter((g) => g.data.featured);
-const shown = (featured.length ? featured : games).slice(0, 3);
-const news = (await getNews()).slice(0, 3);
-const patches = (await getPatches()).slice(0, 3);
+const { home } = SITE;
+const sec = home.sections;
+const shown = (featured.length ? featured : games).slice(0, sec.games.count);
+const news = (await getNews()).slice(0, sec.news.count);
+const patches = (await getPatches()).slice(0, sec.patches.count);
+const titleLines = home.title.split('\n');
 ---
 <Base>
   <section class="hero">
     <div class="glow" aria-hidden="true"></div>
     <div class="container">
-      <p class="eyebrow">Independent game studio</p>
-      <h1>We build worlds<br />worth exploring.</h1>
-      <p class="lead">{SITE.name} makes games with heart, grit and a little bit of chaos. Follow our projects, read the latest news and keep up with every patch.</p>
+      {home.eyebrow && <p class="eyebrow">{home.eyebrow}</p>}
+      <h1>{titleLines.map((line, i) => <>{i > 0 && <br />}{line}</>)}</h1>
+      {home.lead && <p class="lead">{home.lead}</p>}
       <div class="actions">
-        <a class="btn primary" href={url('/games')}>See our games</a>
-        <a class="btn" href={url('/news')}>Latest news</a>
+        {home.primaryButton.label && <a class="btn primary" href={url(home.primaryButton.href)}>{home.primaryButton.label}</a>}
+        {home.secondaryButton.label && <a class="btn" href={url(home.secondaryButton.href)}>{home.secondaryButton.label}</a>}
       </div>
     </div>
   </section>
 
-  <section class="section">
+  {sec.games.show && <section class="section">
     <div class="container">
-      <div class="section-head"><h2>Games</h2><a class="link-arrow" href={url('/games')}>All games</a></div>
+      <div class="section-head"><h2>{sec.games.title}</h2><a class="link-arrow" href={url('/games')}>All games</a></div>
       <div class="grid">{shown.map((game) => <GameCard game={game} />)}</div>
     </div>
-  </section>
+  </section>}
 
-  <section class="section">
+  {sec.news.show && <section class="section">
     <div class="container">
-      <div class="section-head"><h2>News</h2><a class="link-arrow" href={url('/news')}>All news</a></div>
+      <div class="section-head"><h2>{sec.news.title}</h2><a class="link-arrow" href={url('/news')}>All news</a></div>
       <PostList items={news} emptyText="No news yet. Check back soon." />
     </div>
-  </section>
+  </section>}
 
-  <section class="section">
+  {sec.patches.show && <section class="section">
     <div class="container">
-      <div class="section-head"><h2>Patch notes</h2><a class="link-arrow" href={url('/patch-notes')}>All patch notes</a></div>
+      <div class="section-head"><h2>{sec.patches.title}</h2><a class="link-arrow" href={url('/patch-notes')}>All patch notes</a></div>
       <PostList items={patches} emptyText="No patch notes yet." />
     </div>
-  </section>
+  </section>}
 </Base>
 <style>
   .hero { position: relative; overflow: hidden; padding-block: clamp(5rem, 14vw, 10rem) clamp(4rem, 10vw, 7rem); }
   .hero h1 { font-size: clamp(2.6rem, 7.5vw, 5.4rem); letter-spacing: -0.04em; max-width: 14ch; }
   .glow {
     position: absolute; inset: auto -10% -35% -10%; height: 85%;
-    background: radial-gradient(50% 60% at 50% 100%, rgba(255,122,89,.45), rgba(139,108,255,.3) 45%, transparent 75%);
+    background: radial-gradient(50% 60% at 50% 100%, color-mix(in srgb, var(--accent-2) 45%, transparent), color-mix(in srgb, var(--accent) 30%, transparent) 45%, transparent 75%);
     filter: blur(10px); pointer-events: none;
   }
   .hero .container { position: relative; }
