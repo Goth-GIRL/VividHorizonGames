@@ -48,4 +48,20 @@ const patches = defineCollection({
   }),
 });
 
-export const collections = { games, news, patches };
+// Standalone pages (Terms, Privacy, About...) in src/content/pages/. URL is /<file-name>/.
+// Text may use {{name}}, {{contactEmail}}, {{legalName}} and {{country}} from src/data/site.json.
+const pages = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/pages' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string().optional(),
+    eyebrow: z.string().optional(),
+    updated: z.coerce.date().optional(),
+    showInHeader: z.boolean().default(false),
+    showInFooter: z.boolean().default(true),
+    order: z.number().default(100),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { games, news, patches, pages };

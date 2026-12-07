@@ -1,0 +1,25 @@
+---
+// Renders every Markdown file in src/content/pages/ at /<file-name>/.
+import Base from '../layouts/Base.astro';
+import { getPages } from '../lib/content';
+import { fillTokens, formatDate } from '../lib/site';
+
+export async function getStaticPaths() {
+  const pages = await getPages();
+  return pages.map((page) => ({ params: { page: page.id }, props: { page } }));
+}
+
+const { page } = Astro.props;
+const d = page.data;
+const html = fillTokens(page.rendered?.html ?? '');
+---
+<Base title={fillTokens(d.title)} description={d.description ? fillTokens(d.description) : undefined}>
+  <div class="container">
+    <header class="page-head">
+      {d.eyebrow && <p class="eyebrow">{d.eyebrow}</p>}
+      <h1>{fillTokens(d.title)}</h1>
+      {d.updated && <p class="muted">Last updated {formatDate(d.updated)}</p>}
+    </header>
+    <div class="prose" set:html={html} />
+  </div>
+</Base>

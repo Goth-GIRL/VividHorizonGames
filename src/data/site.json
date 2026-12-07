@@ -1,0 +1,24 @@
+{
+  "name": "Vivid Horizon Games",
+  "description": "An independent game studio building worlds worth exploring.",
+  "contactEmail": "hello@vividhorizongames.com",
+  "legalName": "Vivid Horizon Games",
+  "country": "England and Wales",
+  "social": [],
+  "theme": {
+    "accent": "#8b6cff",
+    "accent2": "#ff7a59"
+  },
+  "home": {
+    "eyebrow": "Independent game studio",
+    "title": "We build worlds\nworth exploring.",
+    "lead": "Vivid Horizon Games makes games with heart, grit and a little bit of chaos. Follow our projects, read the latest news and keep up with every patch.",
+    "primaryButton": { "label": "See our games", "href": "/games" },
+    "secondaryButton": { "label": "Latest news", "href": "/news" },
+    "sections": {
+      "games": { "show": true, "title": "Games", "count": 3 },
+      "news": { "show": true, "title": "News", "count": 3 },
+      "patches": { "show": true, "title": "Patch notes", "count": 3 }
+    }
+  }
+}

@@ -1,6 +1,8 @@
 ---
 import Logo from './Logo.astro';
 import { SITE, url } from '../lib/site';
+import { getPages } from '../lib/content';
+const pages = (await getPages()).filter((p) => p.data.showInFooter);
 const year = new Date().getFullYear();
 ---
 <footer class="site-footer">
@@ -16,8 +18,7 @@ const year = new Date().getFullYear();
       <a href={`mailto:${SITE.contactEmail}`}>Contact</a>
     </nav>
     <nav aria-label="Legal">
-      <a href={url('/terms')}>Terms and Conditions</a>
-      <a href={url('/privacy')}>Privacy Policy</a>
+      {pages.map((p) => <a href={url(`/${p.id}`)}>{p.data.title}</a>)}
       {SITE.social.map((s) => <a href={s.url} rel="me noopener" target="_blank">{s.label}</a>)}
     </nav>
   </div>

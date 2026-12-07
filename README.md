@@ -73,11 +73,45 @@ summary: Optional one-liner.
 
 Articles and patch notes tied to a game also appear on that game's page. The News and Patch notes pages can be filtered by game.
 
+### Pages: `src/content/pages/<slug>.md`
+
+Terms and Conditions, Privacy Policy and any extra pages (About, Press kit...). Each file is served at `/<slug>/`.
+
+```md
+---
+title: About us
+description: Optional, used for search results.
+eyebrow: Studio          # optional small label above the title
+updated: 2027-01-15      # optional, shows "Last updated"
+showInHeader: false      # add to the top navigation
+showInFooter: true       # add to the footer links
+order: 30                # lower comes first in menus
+draft: false
+---
+
+Page text in Markdown. {{name}}, {{legalName}}, {{contactEmail}} and {{country}}
+are filled in from src/data/site.json.
+```
+
+## Site settings: `src/data/site.json`
+
+Studio name, description, contact email, legal name, country, social links, theme colours and all home page text live in this one JSON file:
+
+| Key | What it controls |
+|---|---|
+| `name`, `description` | Studio name (header, footer, page titles) and tagline |
+| `contactEmail`, `legalName`, `country` | Contact link and the legal pages |
+| `social` | Footer links: `[{ "label": "Discord", "url": "https://..." }]` |
+| `theme.accent`, `theme.accent2` | The two brand colours (hex) |
+| `home.eyebrow`, `home.title`, `home.lead` | Home page hero text. Use `\n` in `title` for a line break |
+| `home.primaryButton`, `home.secondaryButton` | Hero buttons: `{ "label", "href" }`. An empty label hides the button |
+| `home.sections.games/news/patches` | `{ "show", "title", "count" }` for each home page section |
+
 ## Before going live
 
 - [ ] Replace the placeholder text in `src/content/` (files marked `PLACEHOLDER`).
-- [ ] Set your real contact email, legal name and country in `src/lib/site.ts`.
-- [ ] Review `src/pages/terms.astro` and `src/pages/privacy.astro`. They are templates written for a UK-based studio with no tracking or sign-ups. Update them if that changes (analytics, newsletter, accounts), and get them checked by a professional.
+- [ ] Set your real contact email, legal name and country in `src/data/site.json`.
+- [ ] Review `src/content/pages/terms.md` and `src/content/pages/privacy.md`. They are templates written for a UK-based studio with no tracking or sign-ups. Update them if that changes (analytics, newsletter, accounts), and get them checked by a professional.
 
 ## Deploying
 
@@ -91,12 +125,13 @@ The site is plain static files in `dist/`, so it also works on Netlify, Cloudfla
 
 ```
 src/
-  content/          games, news and patch notes (Markdown)
+  content/          games, news, patch notes and pages (Markdown)
+  data/site.json    studio settings, theme colours, home page text
   content.config.ts the fields each content type accepts
   pages/            one file per route
   components/       header, footer, cards, lists
   layouts/          page shells
   styles/global.css colours, type and spacing
-  lib/site.ts       studio name, contact details, helpers
+  lib/site.ts       loads site.json, helpers
 public/             static files (favicon, images)
 ```
