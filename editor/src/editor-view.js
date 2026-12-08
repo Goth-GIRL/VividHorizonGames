@@ -280,6 +280,9 @@ function fieldControl(f, data, onEdit, col) {
     case 'links':
       control = linksEditor(Array.isArray(v) ? v : [], set);
       break;
+    case 'gallery':
+      control = galleryEditor(Array.isArray(v) ? v : [], set, () => slugify(data.title) || 'gallery');
+      break;
     case 'ref': {
       const target = collection(f.ref);
       const opts = target ? items(target) : [];
@@ -378,6 +381,66 @@ function linksEditor(values, set) {
   return wrap;
 }
 
+function galleryEditor(values, set, folder) {
+  const list = values.map((g) => ({ ...g }));
+  const wrap = el('div', { class: 'gallery' });
+  const emit = () => set(list.map((g) => ({ src: g.src || '', alt: g.alt || '' })));
+  const files = el('input', { type: 'file', accept: 'image/*', multiple: true, hidden: true });
+  files.addEventListener('change', async () => {
+    for (const f of files.files) {
+      const src = await uploadImage(f, null, `public/images/${folder()}`);
+      list.push({ src, alt: '' });
+    }
+    files.value = '';
+    emit();
+    draw();
+  });
+  const thumbFor = (img, src) => {
+    img.removeAttribute('src');
+    if (!src) return;
+    if (/^https?:/.test(src)) img.src = src;
+    else assetUrl(`public${src.startsWith('/') ? '' : '/'}${src}`).then((u) => u && (img.src = u)).catch(() => {});
+  };
+  const draw = () => {
+    clear(
+      wrap,
+      list.map((g, i) => {
+        const img = el('img', { class: 'gallery-thumb', alt: '' });
+        thumbFor(img, g.src);
+        const move = (d) => {
+          const j = i + d;
+          if (j < 0 || j >= list.length) return;
+          [list[i], list[j]] = [list[j], list[i]];
+          emit();
+          draw();
+        };
+        return el(
+          'div',
+          { class: 'gallery-row' },
+          img,
+          el(
+            'div',
+            { class: 'gallery-fields' },
+            el('input', { class: 'mono', value: g.src || '', placeholder: '/images/shot.jpg', 'aria-label': `Screenshot ${i + 1} image`, oninput: (e) => ((g.src = e.target.value), emit(), thumbFor(img, g.src)) }),
+            el('input', { value: g.alt || '', placeholder: 'Describe the image', 'aria-label': `Screenshot ${i + 1} description`, oninput: (e) => ((g.alt = e.target.value), emit()) }),
+          ),
+          el(
+            'div',
+            { class: 'gallery-actions' },
+            el('button', { type: 'button', class: 'btn btn-ghost btn-sm', 'aria-label': `Move screenshot ${i + 1} up`, disabled: i === 0, onclick: () => move(-1) }, '↑'),
+            el('button', { type: 'button', class: 'btn btn-ghost btn-sm', 'aria-label': `Move screenshot ${i + 1} down`, disabled: i === list.length - 1, onclick: () => move(1) }, '↓'),
+            el('button', { type: 'button', class: 'btn btn-ghost btn-sm', 'aria-label': `Remove screenshot ${i + 1}`, onclick: () => (list.splice(i, 1), emit(), draw()) }, '×'),
+          ),
+        );
+      }),
+      el('button', { type: 'button', class: 'btn btn-sm', onclick: () => files.click() }, '+ Add screenshots…'),
+      files,
+    );
+  };
+  draw();
+  return wrap;
+}
+
 // ---- Text helpers -----------------------------------------------------------
 
 function insert(area, before, after, placeholder = '') {
@@ -400,11 +463,11 @@ function linePrefix(area, prefix) {
   area.dispatchEvent(new Event('input'));
 }
 
-async function uploadImage(file, baseName) {
+async function uploadImage(file, baseName, dir = 'public/images') {
   const ext = (/\.([a-z0-9]+)$/i.exec(file.name)?.[1] || 'png').toLowerCase();
   let name = slugify(baseName || file.name.replace(/\.[^.]+$/, '')) || 'image';
-  let path = `public/images/${name}.${ext}`;
-  for (let i = 2; exists(path); i++) path = `public/images/${name}-${i}.${ext}`;
+  let path = `${dir}/${name}.${ext}`;
+  for (let i = 2; exists(path); i++) path = `${dir}/${name}-${i}.${ext}`;
   await stageFile(path, file);
   toast(`Image added (${Math.round(file.size / 1024)} KB). It uploads when you publish.`, 'ok');
   return path.replace(/^public/, '');
@@ -429,6 +492,8 @@ function previewShell() {
   .pv-body img{border-radius:10px;margin:1rem 0}
   .pv-body iframe{max-width:100%}
   .pv-body ul{padding-left:1.2rem}
+  .pv-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.8rem}
+  .pv-gallery img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:var(--bg-elev,#222)}
   .pv-draft{display:inline-block;background:#ffb02033;color:#ffb020;border-radius:6px;padding:.1rem .5rem;font-size:.8rem;margin-bottom:1rem}
   </style></head><body><main><div class="container pv" id="root"></div></main></body></html>`;
 }
@@ -451,10 +516,14 @@ async function previewHtml(col, d, body) {
     const accent = /^#[0-9a-f]{3,8}$/i.test(d.accent || '') ? d.accent : '#7c5cff';
     const cover = d.cover ? `<img data-repo-src="${esc(/^https?:/.test(d.cover) ? '' : 'public' + (d.cover.startsWith('/') ? '' : '/') + d.cover)}" src="${esc(/^https?:/.test(d.cover) ? d.cover : '')}" alt="">` : esc(d.title || '');
     const meta = [d.status, d.genre, ...(d.platforms || []), d.releaseDate ? `Release ${d.releaseDate}` : ''].filter(Boolean);
+    const shots = (Array.isArray(d.gallery) ? d.gallery : []).filter((g) => g && g.src);
+    const gallery = shots.length
+      ? `<h2 style="margin-top:2.5rem">Screenshots</h2><div class="pv-gallery">${shots.map((g) => `<img ${/^https?:/.test(g.src) ? `src="${esc(g.src)}"` : `data-repo-src="${esc('public' + (g.src.startsWith('/') ? '' : '/') + g.src)}" src=""`} alt="${esc(g.alt || '')}">`).join('')}</div>`
+      : '';
     const links = (d.links || []).filter((l) => l.label).map((l) => `<a class="pv-btn" href="${esc(l.url)}">${esc(l.label)}</a>`).join('');
     return `<div class="pv-cover" style="background:linear-gradient(135deg, ${esc(accent)}, color-mix(in srgb, ${esc(accent)} 35%, #000))">${cover}</div>
       <p class="eyebrow">${esc(d.status || 'Game')}</p><h1>${esc(d.title || 'Untitled game')}</h1><p class="lead">${esc(d.tagline || '')}</p>
-      <div class="pv-meta">${meta.map((m) => `<span class="pv-chip">${esc(m)}</span>`).join('')}</div><div class="pv-links">${links}</div><div class="pv-body">${html}</div>`;
+      <div class="pv-meta">${meta.map((m) => `<span class="pv-chip">${esc(m)}</span>`).join('')}</div><div class="pv-links">${links}</div><div class="pv-body">${html}</div>${gallery}`;
   }
   if (col.name === 'news' || col.name === 'patches') {
     const eyebrow = [date, d.game ? gameTitle(d.game) : col.name === 'news' ? 'Studio news' : '', d.version ? `v${d.version}` : ''].filter(Boolean).map(esc).join(' · ');

@@ -28,6 +28,7 @@ export const KNOWN = {
       { key: 'featured', type: 'bool', help: 'Show on the home page.' },
       { key: 'order', type: 'number', default: 100, help: 'Lower numbers come first.' },
       { key: 'links', type: 'links', help: 'Store pages, Discord, trailer…' },
+      { key: 'gallery', type: 'gallery', label: 'Screenshots', help: 'Shown as a grid on the game page. Alt text describes each image for people using screen readers.' },
     ],
     bodyTemplate: 'Describe the game here: the world, what players do, what makes it different.\n\n## Features\n\n- \n',
   },
@@ -168,6 +169,11 @@ export function validate(data, fields) {
     if (f.type === 'links' && Array.isArray(v)) {
       v.forEach((l, i) => {
         if (!l.label || !/^https?:\/\/\S+$/.test(l.url || '')) problems.push(`Link ${i + 1} needs a label and a full URL starting with https://.`);
+      });
+    }
+    if (f.type === 'gallery' && Array.isArray(v)) {
+      v.forEach((g, i) => {
+        if (!g.src) problems.push(`Screenshot ${i + 1} needs an image.`);
       });
     }
     if (f.type === 'date' && v && !/^\d{4}-\d{2}-\d{2}/.test(String(v))) problems.push(`${humanize(f.key)} must be a date.`);

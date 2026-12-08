@@ -96,8 +96,13 @@ await page.keyboard.press('Enter');
 await page.click('text=+ Add link');
 await page.fill('[aria-label="Link 1 label"]', 'Wishlist');
 await page.fill('[aria-label="Link 1 address"]', 'https://store.steampowered.com/app/1');
+const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+await page.setInputFiles('.gallery input[type=file]', [{ name: 'Shot One.png', mimeType: 'image/png', buffer: png }, { name: 'shot2.png', mimeType: 'image/png', buffer: png }]);
+await page.fill('[aria-label="Screenshot 1 description"]', 'A raid boss');
+await page.click('[aria-label="Move screenshot 2 up"]');
 await page.waitForTimeout(700);
-await page.screenshot({ path: `${shots}/3-game-editor.png` });
+ok((await page.frameLocator('.preview-frame').locator('.pv-gallery img').count()) === 2, 'preview shows the screenshots grid');
+await page.screenshot({ path: `${shots}/3-game-editor.png`, fullPage: true });
 
 // Settings: change home intro
 await page.click('.sidebar >> text=Settings');
@@ -141,12 +146,14 @@ const news = byPath['src/content/news/krigz-enters-early-access.md']?.content ||
 ok(/title: Krigz enters early access!/.test(news) && /game: legend-of-krigz/.test(news) && /## What is new/.test(news) && /date: \d{4}-\d{2}-\d{2}/.test(news), 'new article written with correct frontmatter');
 const game = byPath['src/content/games/legend-of-krigz.md']?.content || '';
 ok(/- Steam Deck/.test(game) && /url: https:\/\/store\.steampowered\.com\/app\/1/.test(game) && /accent: '#8b6cff'/.test(game), 'game edit keeps fields and adds platform + link');
+ok(/gallery:\n  - src: \/images\/legend-of-krigz\/shot2\.png\n    alt: ''\n  - src: \/images\/legend-of-krigz\/shot-one\.png\n    alt: A raid boss/.test(game), 'gallery saved in order with alt text');
+ok(byPath['public/images/legend-of-krigz/shot-one.png']?.sha && byPath['public/images/legend-of-krigz/shot2.png']?.sha, 'screenshots uploaded as images');
 const site = JSON.parse(byPath['src/data/site.json']?.content || '{}');
 ok(site.home?.lead === 'New intro text.' && site.contactEmail === 'team@example.com' && site.home?.title === 'We build worlds\nworth exploring.', 'settings saved as valid JSON, untouched values kept');
 ok(byPath['src/content/patches/legend-of-krigz-0-3-0.md'], 'new patch notes written');
 ok(byPath['src/content/news/welcome-to-vivid-horizon-games.md']?.sha === null, 'deleted article removed');
 ok(commits[0]?.commit.parents[0] === HEAD && commits[0]?.ref === '/git/refs/heads/main', 'commit goes on top of main');
-ok(/^Update site \(5 changes\)/.test(commits[0]?.commit.message), 'commit message summarises changes');
+ok(/^Update site \(7 changes\)/.test(commits[0]?.commit.message), 'commit message summarises changes');
 ok(!errors.length, `no console errors ${errors.join(' | ')}`);
 
 // Write the generated files to disk so the real site can be built with them.
