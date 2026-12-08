@@ -6,7 +6,7 @@ It is separate from the website: nothing here is part of the site's build, and i
 
 ## Use it
 
-1. Open the built `dist/index.html` in a browser (double-click it, or host it anywhere static).
+1. Open it at `https://goth-girl.github.io/VividHorizonGames/editor/` (the site's deploy workflow builds and publishes it there), or open the built `dist/index.html` straight from disk.
 2. Paste the repository link, e.g. `https://github.com/Goth-GIRL/VividHorizonGames`.
 3. Paste a GitHub **fine-grained token** (the app explains how to make one): repository access to that repo only, **Contents: Read and write**. Optional: Pull requests (read/write) for “Send for review”, Actions and Pages (read) to show deploy status.
 

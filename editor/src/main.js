@@ -569,7 +569,10 @@ if (saved?.token && saved?.repoUrl) {
   clear(app, el('div', { class: 'connect' }, el('div', { class: 'connect-card' }, el('div', { class: 'brand-mark big' }, '◭'), el('p', { class: 'muted' }, 'Loading your site…'))));
   start(saved).catch((e) => renderConnect(saved, e.message));
 } else {
-  const fromLink = new URLSearchParams(location.search).get('repo');
+  // When hosted on GitHub Pages at <owner>.github.io/<repo>/editor/, suggest that repository.
+  const pages = /^([\w-]+)\.github\.io$/i.exec(location.hostname);
+  const pagesRepo = pages && location.pathname.split('/')[1] && location.pathname.split('/')[1] !== 'editor' ? `https://github.com/${pages[1]}/${location.pathname.split('/')[1]}` : '';
+  const fromLink = new URLSearchParams(location.search).get('repo') || pagesRepo;
   renderConnect({ repoUrl: fromLink || '' });
 }
 
