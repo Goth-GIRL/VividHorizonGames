@@ -16,6 +16,8 @@ const games = defineCollection({
     accent: z.string().default('#7c5cff'),
     // Optional cover image placed in /public, e.g. "/images/krigz-cover.jpg"
     cover: z.string().optional(),
+    // Optional screenshots shown on the game page, e.g. [{ src: "/images/game/shot-01.jpg", alt: "..." }]
+    gallery: z.array(z.object({ src: z.string(), alt: z.string().default('') })).default([]),
     links: z.array(z.object({ label: z.string(), url: z.string().url() })).default([]),
     featured: z.boolean().default(false),
     order: z.number().default(100),
