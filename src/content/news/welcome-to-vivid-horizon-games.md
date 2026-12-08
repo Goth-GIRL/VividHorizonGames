@@ -6,4 +6,4 @@ summary: Our new home on the web for games, news and patch notes.
 
 Welcome to the new Vivid Horizon Games website. This is where we'll share everything we're working on: new games, development updates and patch notes for each release.
 
-Our first project, [Legend Of Krigz](../../games/legend-of-krigz/), is in development now. Keep an eye on this page for more.
+Our first game, [Legend Of Krigz](../../games/legend-of-krigz/), is out now in Early Access on Steam. Keep an eye on this page for news and updates.

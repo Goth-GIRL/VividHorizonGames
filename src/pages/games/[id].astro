@@ -15,6 +15,7 @@ const { game } = Astro.props;
 const d = game.data;
 const { Content } = await render(game);
 const news = await getNews(game.id);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const patches = await getPatches(game.id);
 ---
 <Base title={d.title} description={d.tagline}>
@@ -41,6 +42,19 @@ const patches = await getPatches(game.id);
       </aside>
     </div>
 
+    {d.gallery.length > 0 && (
+      <section class="block">
+        <div class="section-head"><h2>Screenshots</h2></div>
+        <div class="gallery">
+          {d.gallery.map((img) => (
+            <a href={`${base}${img.src}`} target="_blank" rel="noopener">
+              <img src={`${base}${img.src}`} alt={img.alt || `${d.title} screenshot`} loading="lazy" />
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
     <section class="block">
       <div class="section-head"><h2>News</h2>{news.length > 0 && <a class="link-arrow" href={url(`/news?game=${game.id}`)}>All {d.title} news</a>}</div>
       <PostList items={news.slice(0, 5)} showGame={false} emptyText={`No ${d.title} news yet.`} />
@@ -61,5 +75,9 @@ const patches = await getPatches(game.id);
   .links { display: flex; flex-direction: column; gap: .5rem; margin-top: 1.5rem; }
   .links .btn { justify-content: center; }
   .block { margin-top: 4.5rem; }
+  .gallery { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+  .gallery a { display: block; border-radius: calc(var(--radius) - 4px); overflow: hidden; border: 1px solid var(--line); }
+  .gallery img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; transition: transform .3s ease; }
+  .gallery a:hover img { transform: scale(1.03); }
   @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } aside { position: static; } }
 </style>

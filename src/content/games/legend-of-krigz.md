@@ -1,25 +1,47 @@
 ---
-# PLACEHOLDER: replace the tagline, genre, platforms and description with the real details.
 title: Legend Of Krigz
-tagline: A multiplayer adventure from the Vivid Horizon studio.
-status: In development
-genre: Multiplayer adventure
-platforms: [PC]
-accent: "#8b6cff"
+tagline: Survive the night in an abandoned town where a creature that feeds on electricity is hunting you.
+status: Early access
+genre: Survival horror
+platforms: [Windows]
+releaseDate: 2026-02-04
+accent: "#3fb6ff"
 featured: true
 order: 1
-# cover: /images/legend-of-krigz.jpg   # put the image in public/images/
-# links:
-#   - label: Wishlist on Steam
-#     url: https://store.steampowered.com/app/000000
+links:
+  - label: Buy on Steam
+    url: https://store.steampowered.com/app/3580050
+  - label: Join the Discord
+    url: https://discord.gg/96QAY2GWqZ
+  - label: Steam news
+    url: https://store.steampowered.com/news/app/3580050
 ---
 
-Legend Of Krigz is our first game and is currently in development.
+An exploration team has vanished in a desolate suburban town. You've been sent in to find out what happened, and you're not alone.
 
-Write the game's pitch here: the world, what players do, what makes it different. This text is Markdown, so you can use **bold**, lists, links and images.
+A failed government experiment let something loose here. It's called **Krigz**, and it feeds on electricity. By day you search the empty streets for clues, supplies and trap parts. When night falls, Krigz hunts. Every light you switch on makes you easier to find.
 
 ## Features
 
-- Feature one
-- Feature two
-- Feature three
+- **A predator that learns.** Krigz adapts to how you play, so the same trick rarely works twice.
+- **Day and night.** Scavenge and prepare in daylight, then hold out until morning.
+- **Traps and resources.** Gather parts across the town and build traps to outwit the creature.
+- **An open town to investigate.** Piece together what happened to the missing team.
+- **Multiple endings.** What you uncover, and how you survive, decides how it ends.
+
+## Early access
+
+Legend Of Krigz is in Early Access on Steam and is being actively developed. Co-op is planned for a future update. Follow the [patch notes](../../patch-notes/?game=legend-of-krigz) and join the [Discord](https://discord.gg/96QAY2GWqZ) to see what's coming next.
+
+## System requirements
+
+| | Minimum | Recommended |
+|---|---|---|
+| OS | Windows 10 | Windows 11 |
+| Processor | Ryzen 5 3600 / Core i5-10400 | Ryzen 5 5600 / Core i5-12400 |
+| Memory | 16 GB RAM | 16 GB RAM |
+| Graphics | RTX 2060 Super 8 GB / RX 6600 | RTX 3060 12 GB / RX 6700 XT |
+| DirectX | Version 12 | Version 12 |
+| Storage | 15 GB (SSD recommended) | 15 GB (SSD recommended) |
+
+*Contains frequent violence, gore and mature themes.*
