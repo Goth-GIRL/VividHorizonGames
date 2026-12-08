@@ -11,7 +11,7 @@ export async function stageFile(path, file) {
   stageBinary(path, bytesToBase64(bytes));
 }
 
-const MIME = { svg: 'image/svg+xml', png: 'image/png', gif: 'image/gif', webp: 'image/webp', avif: 'image/avif', ico: 'image/x-icon' };
+const MIME = { svg: 'image/svg+xml', png: 'image/png', gif: 'image/gif', webp: 'image/webp', avif: 'image/avif', ico: 'image/x-icon', mp4: 'video/mp4', webm: 'video/webm' };
 const cache = new Map();
 
 /** A URL the browser can display for a repo file, whether staged or on GitHub. */

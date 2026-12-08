@@ -73,7 +73,8 @@ await page.click('button[type=submit]');
 await page.waitForSelector('.status-row');
 await page.screenshot({ path: `${shots}/1-hub.png` });
 const nav = await page.textContent('.sidebar');
-ok(/Games\s*1/.test(nav) && /News\s*2/.test(nav) && /Patch notes\s*1/.test(nav) && /Pages\s*2/.test(nav), 'hub finds games, news, patches and pages');
+const count = (d) => tree.filter((e) => e.path.startsWith(`src/content/${d}/`) && e.path.endsWith('.md')).length;
+ok(['Games', 'News', 'Patch notes', 'Pages'].every((l, i) => new RegExp(`${l}\\s*${count(['games', 'news', 'patches', 'pages'][i])}`).test(nav)), 'hub finds games, news, patches and pages');
 
 // New news article
 await page.click('text=New article');
@@ -94,14 +95,15 @@ await page.click('text=Legend Of Krigz');
 await page.fill('#f-platforms', 'Steam Deck');
 await page.keyboard.press('Enter');
 await page.click('text=+ Add link');
-await page.fill('[aria-label="Link 1 label"]', 'Wishlist');
-await page.fill('[aria-label="Link 1 address"]', 'https://store.steampowered.com/app/1');
+await page.locator('.link-row').last().locator('input').first().fill('Wishlist');
+await page.locator('.link-row').last().locator('input').nth(1).fill('https://store.steampowered.com/app/1');
+const shotsBefore = await page.locator('.gallery-row').count();
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 await page.setInputFiles('.gallery input[type=file]', [{ name: 'Shot One.png', mimeType: 'image/png', buffer: png }, { name: 'shot2.png', mimeType: 'image/png', buffer: png }]);
-await page.fill('[aria-label="Screenshot 1 description"]', 'A raid boss');
-await page.click('[aria-label="Move screenshot 2 up"]');
+await page.fill(`[aria-label="Screenshot ${shotsBefore + 1} description"]`, 'A raid boss');
+await page.click(`[aria-label="Move screenshot ${shotsBefore + 2} up"]`);
 await page.waitForTimeout(700);
-ok((await page.frameLocator('.preview-frame').locator('.pv-gallery img').count()) === 2, 'preview shows the screenshots grid');
+ok((await page.frameLocator('.preview-frame').locator('.pv-gallery img').count()) === shotsBefore + 2, 'preview shows the screenshots grid');
 await page.screenshot({ path: `${shots}/3-game-editor.png`, fullPage: true });
 
 // Settings: change home intro
@@ -114,6 +116,7 @@ await page.screenshot({ path: `${shots}/4-settings.png`, fullPage: true });
 // Patch with no game should block publishing
 await page.goto(page.url().replace(/#.*/, '#/c/patches/new'));
 await page.fill('#f-version', '0.3.0');
+await page.fill('#f-body', '<div class="img-grid"><img src="../../images/a.png" alt="A"></div>\n\n<table><tr><td>HP</td><td>+10</td></tr></table>\n');
 await page.fill('#f-title', 'Broken patch');
 await page.waitForTimeout(600);
 await page.click('.top-actions >> text=/Publish \\d/');
@@ -145,12 +148,13 @@ console.log(entries.map((e) => `   ${e.sha === null ? 'delete' : 'write '} ${e.p
 const news = byPath['src/content/news/krigz-enters-early-access.md']?.content || '';
 ok(/title: Krigz enters early access!/.test(news) && /game: legend-of-krigz/.test(news) && /## What is new/.test(news) && /date: \d{4}-\d{2}-\d{2}/.test(news), 'new article written with correct frontmatter');
 const game = byPath['src/content/games/legend-of-krigz.md']?.content || '';
-ok(/- Steam Deck/.test(game) && /url: https:\/\/store\.steampowered\.com\/app\/1/.test(game) && /accent: '#8b6cff'/.test(game), 'game edit keeps fields and adds platform + link');
-ok(/gallery:\n  - src: \/images\/legend-of-krigz\/shot2\.png\n    alt: ''\n  - src: \/images\/legend-of-krigz\/shot-one\.png\n    alt: A raid boss/.test(game), 'gallery saved in order with alt text');
+ok(/- Steam Deck/.test(game) && /url: https:\/\/store\.steampowered\.com\/app\/1/.test(game) && game.includes(`accent: '${/accent:\s*["']?(#[0-9a-fA-F]+)/.exec(git('show', 'HEAD:src/content/games/legend-of-krigz.md').toString())[1]}'`), 'game edit keeps fields and adds platform + link');
+ok(/  - src: \/images\/legend-of-krigz\/shot2\.png\n    alt: ''\n  - src: \/images\/legend-of-krigz\/shot-one\.png\n    alt: A raid boss/.test(game), 'gallery saved in order with alt text');
 ok(byPath['public/images/legend-of-krigz/shot-one.png']?.sha && byPath['public/images/legend-of-krigz/shot2.png']?.sha, 'screenshots uploaded as images');
 const site = JSON.parse(byPath['src/data/site.json']?.content || '{}');
 ok(site.home?.lead === 'New intro text.' && site.contactEmail === 'team@example.com' && site.home?.title === 'We build worlds\nworth exploring.', 'settings saved as valid JSON, untouched values kept');
-ok(byPath['src/content/patches/legend-of-krigz-0-3-0.md'], 'new patch notes written');
+const patch = byPath['src/content/patches/legend-of-krigz-0-3-0.md']?.content || '';
+ok(patch.includes('<div class="img-grid"><img src="../../images/a.png" alt="A"></div>') && patch.includes('<table><tr><td>HP</td><td>+10</td></tr></table>'), 'raw HTML in the body is kept exactly');
 ok(byPath['src/content/news/welcome-to-vivid-horizon-games.md']?.sha === null, 'deleted article removed');
 ok(commits[0]?.commit.parents[0] === HEAD && commits[0]?.ref === '/git/refs/heads/main', 'commit goes on top of main');
 ok(/^Update site \(7 changes\)/.test(commits[0]?.commit.message), 'commit message summarises changes');

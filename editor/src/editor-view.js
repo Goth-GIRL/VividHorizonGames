@@ -159,8 +159,12 @@ export function renderItemEditor(root, col, id, { go, preset = {} }) {
     const target = doc.getElementById('root');
     if (!target) return;
     target.innerHTML = await previewHtml(col, data, body);
-    for (const img of target.querySelectorAll('img[data-repo-src]')) {
-      assetUrl(img.dataset.repoSrc).then((u) => u && (img.src = u)).catch(() => {});
+    for (const media of target.querySelectorAll('[data-repo-src]')) {
+      assetUrl(media.dataset.repoSrc).then((u) => {
+        if (!u) return;
+        media.src = u;
+        if (media.tagName === 'SOURCE') media.parentElement?.load?.();
+      }).catch(() => {});
     }
     for (const a of target.querySelectorAll('a')) a.setAttribute('target', '_blank');
   };
@@ -494,6 +498,9 @@ function previewShell() {
   .pv-body ul{padding-left:1.2rem}
   .pv-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.8rem}
   .pv-gallery img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:var(--bg-elev,#222)}
+  .pv-body table{border-collapse:collapse;width:100%;margin:1rem 0}.pv-body th,.pv-body td{border:1px solid var(--line,#333);padding:.4rem .6rem;text-align:left}
+  .pv-body video{max-width:100%;border-radius:10px}
+  .pv-body .img-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.8rem}.pv-body .img-grid img{margin:0}
   .pv-draft{display:inline-block;background:#ffb02033;color:#ffb020;border-radius:6px;padding:.1rem .5rem;font-size:.8rem;margin-bottom:1rem}
   </style></head><body><main><div class="container pv" id="root"></div></main></body></html>`;
 }
@@ -505,7 +512,8 @@ async function previewHtml(col, d, body) {
     md = md.replace(/\{\{\s*(\w+)\s*\}\}/g, (m, k) => (s[k] != null ? String(s[k]) : m));
   }
   let html = marked.parse(md);
-  html = html.replace(/<img([^>]*?)src="(\/[^"]+)"/g, (m, pre, src) => `<img${pre}data-repo-src="public${src}" src=""`);
+  // Site-absolute (/images/x) and page-relative (../../images/x) media both live in public/.
+  html = html.replace(/<(img|video|source)([^>]*?)\ssrc=(["'])((?:\.\.\/)+|\/)([^"']+)\3/g, (m, tag, pre, q, lead, rest) => `<${tag}${pre} data-repo-src="public/${rest}" src=""`);
   const gameTitle = (id) => {
     const g = collection('games');
     return (g && items(g).find((x) => x.id === id)?.data.title) || id;

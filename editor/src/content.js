@@ -53,10 +53,10 @@ export const KNOWN = {
     icon: '🛠️',
     urlPrefix: 'patch-notes/',
     sortBy: 'date',
-    slugFrom: (d) => [d.game, d.version].filter(Boolean).join('-'),
+    slugFrom: (d) => (d.version ? [d.game, d.version] : [d.game, d.title]).filter(Boolean).join('-'),
     fields: [
       { key: 'game', type: 'ref', ref: 'games', required: true },
-      { key: 'version', type: 'text', required: true, placeholder: '0.2.0' },
+      { key: 'version', type: 'text', placeholder: '0.2.0', help: 'Optional.' },
       { key: 'title', type: 'text', required: true, help: 'Usually the game name and version.' },
       { key: 'date', type: 'date', required: true, default: today },
       { key: 'summary', type: 'textarea' },
