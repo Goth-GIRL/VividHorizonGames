@@ -6,6 +6,14 @@ genre: Survival horror
 platforms: [Windows]
 releaseDate: 2026-02-04
 accent: "#3fb6ff"
+cover: /images/legend-of-krigz/cover.jpg
+gallery:
+  - src: /images/legend-of-krigz/shot-01.jpg
+    alt: A blue off-roader loaded with gear parked on a forest road
+  - src: /images/legend-of-krigz/shot-02.jpg
+    alt: The cabin at dusk with the car pulled up outside
+  - src: /images/legend-of-krigz/shot-03.jpg
+    alt: Map of the town with the church, school, police station, gas station and base
 featured: true
 order: 1
 links:
