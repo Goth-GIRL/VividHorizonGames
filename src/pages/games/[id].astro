@@ -75,9 +75,9 @@ const patches = await getPatches(game.id);
   .links { display: flex; flex-direction: column; gap: .5rem; margin-top: 1.5rem; }
   .links .btn { justify-content: center; }
   .block { margin-top: 4.5rem; }
-  .gallery { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+  .gallery { display: grid; gap: .75rem; align-items: start; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
   .gallery a { display: block; border-radius: calc(var(--radius) - 4px); overflow: hidden; border: 1px solid var(--line); }
-  .gallery img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; transition: transform .3s ease; }
+  .gallery img { width: 100%; height: auto; transition: transform .3s ease; }
   .gallery a:hover img { transform: scale(1.03); }
   @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } aside { position: static; } }
 </style>
