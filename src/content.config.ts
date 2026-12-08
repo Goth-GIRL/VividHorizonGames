@@ -42,7 +42,8 @@ const patches = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/patches' }),
   schema: z.object({
     title: z.string(),
-    version: z.string(),
+    // Optional: shown as a "v1.2.0" tag when set
+    version: z.string().optional(),
     date: z.coerce.date(),
     game: reference('games'),
     summary: z.string().optional(),
