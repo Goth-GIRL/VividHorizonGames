@@ -1,0 +1,21 @@
+{
+  "name": "vivid-horizon-editor",
+  "version": "1.0.0",
+  "description": "Browser-based editor and publishing hub for the studio website",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node test/e2e.mjs"
+  },
+  "devDependencies": {
+    "vite": "^8.4.1",
+    "vite-plugin-singlefile": "^2.3.4"
+  },
+  "dependencies": {
+    "js-yaml": "^5.5.1",
+    "marked": "^18.4.0"
+  },
+  "private": true,
+  "type": "module"
+}
