@@ -24,7 +24,7 @@ const gameTitle = (id?: string) => games.find((g) => g?.id === id)?.data.title;
             <time datetime={item.data.date.toISOString()} class="muted">{formatDate(item.data.date)}</time>
             <div>
               <div class="tags">
-                {isPatch && (item as CollectionEntry<'patches'>).data.version && <span class="tag">v{(item as CollectionEntry<'patches'>).data.version}</span>}
+                {isPatch && <span class="tag">v{(item as CollectionEntry<'patches'>).data.version}</span>}
                 {showGame && game && <span class="tag">{game}</span>}
               </div>
               <h3>{item.data.title}</h3>
