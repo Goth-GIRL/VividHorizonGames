@@ -58,7 +58,7 @@ draft: false            # true hides it
 ```md
 ---
 title: Legend Of Krigz 0.2.0
-version: 0.2.0           # optional
+version: 0.2.0
 date: 2027-02-01
 game: legend-of-krigz   # required, must match a game's file name
 summary: Optional one-liner.
