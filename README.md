@@ -135,3 +135,7 @@ src/
   lib/site.ts       loads site.json, helpers
 public/             static files (favicon, images)
 ```
+
+## Site Editor
+
+`editor/` holds a separate browser app for editing this site without code: games, news, patch notes, pages, settings and colours, published back to GitHub. The deploy workflow also publishes it at `/editor/` on the site. See `editor/README.md`.
